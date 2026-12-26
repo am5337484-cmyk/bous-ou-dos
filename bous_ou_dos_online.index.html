@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#120d18">
+<title>بوس أو دوس 💋</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap');
+:root{--bg:#100b14;--panel:#1b1320;--panel2:#241827;--gold:#e8bd72;--pink:#f27caa;--muted:#bbaebe;--line:#493248;--green:#6ee7a4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#49233f 0,#170f1d 48%,#0d0911 100%);color:#fff;font-family:Almarai,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer;border:0}
+.wrap{max-width:980px;margin:auto;padding:22px 16px 50px}.brand{text-align:center;padding:18px 0 22px}.logo{width:76px;height:76px;margin:auto;border-radius:26px;background:linear-gradient(145deg,#f8d99b,#bd785b);display:grid;place-items:center;font-size:38px;box-shadow:0 10px 35px #ef8ab344}.brand h1{margin:12px 0 6px;font-size:clamp(30px,6vw,48px);color:var(--gold)}.brand p{margin:0;color:var(--muted);font-size:14px}
+.panel{background:linear-gradient(150deg,#251a29ee,#17111cee);border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 18px 50px #0005}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:8px}.field label{font-size:13px;color:var(--muted)}input,select{width:100%;background:#100c14;border:1px solid #584052;border-radius:13px;color:#fff;padding:13px 14px;outline:none}input:focus,select:focus{border-color:var(--gold)}
+.btn{padding:13px 18px;border-radius:14px;font-weight:800;transition:.2s}.btn:disabled{opacity:.45;cursor:not-allowed}.primary{background:linear-gradient(120deg,#f3d394,#c58a55);color:#241522}.secondary{background:#38263a;color:#fff;border:1px solid #67445e}.pink{background:linear-gradient(120deg,#fa9cbd,#d65c91);color:#260e1b}.wide{width:100%}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.hint,.muted{color:var(--muted);font-size:13px;line-height:1.8}.status{padding:10px 13px;border-radius:12px;background:#302334;color:#f4dcae;font-size:13px;margin-top:12px}.hidden{display:none!important}.roomhead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.roomcode{font-size:24px;letter-spacing:4px;color:var(--gold);font-weight:800}.players{display:flex;gap:10px;margin:15px 0}.player{flex:1;border:1px solid var(--line);border-radius:15px;padding:12px;background:#130e17}.player small{display:block;color:var(--muted);margin-top:5px}.player.active{border-color:var(--gold);box-shadow:inset 0 0 0 1px #e8bd7233}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.level{padding:14px 8px;text-align:center;border:1px solid var(--line);background:#17101b;border-radius:15px;color:#fff}.level strong{display:block;margin-bottom:5px}.level.selected{border-color:var(--pink);background:#3b1e32}
+.cardarea{min-height:290px;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(circle at 50% 15%,#57304a,#211624 68%);border:1px solid #75475f;border-radius:22px;margin-top:16px}.cardemoji{font-size:54px}.cardtype{color:var(--gold);font-size:13px;margin:8px}.challenge{font-size:clamp(20px,4vw,28px);line-height:1.7;font-weight:800;max-width:650px}.cardnote{color:#d4c0d0;font-size:12px;margin-top:12px}
+.chat{max-height:230px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:#100c14;border-radius:14px}.msg{background:#322337;padding:9px 12px;border-radius:12px;max-width:85%;align-self:flex-start;line-height:1.6}.msg.mine{align-self:flex-end;background:#63334f}.msg small{display:block;color:#eac6d9;font-size:10px;margin-bottom:3px}.chatrow{display:flex;gap:8px;margin-top:9px}.chatrow input{flex:1}.footer{text-align:center;color:#927f92;font-size:11px;margin-top:22px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.levels{grid-template-columns:1fr}.panel{padding:15px}.players{flex-direction:column}.wrap{padding:12px 12px 35px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="brand"><div class="logo">💋</div><h1>بوس أو دوس</h1><p>لعبة رومانسية ليكم أنتم الاتنين… حتى لو كل واحد في مكان</p></header>
+
+<section class="panel" id="entry">
+  <h2>ابدأوا اللعب سوا</h2>
+  <p class="muted">واحد ينشئ غرفة ويبعت الكود للتاني، أو ادخلوا بكود غرفة موجودة.</p>
+  <div class="grid">
+    <div class="field"><label>اسمك في اللعبة</label><input id="myName" maxlength="18" placeholder="اكتب اسمك"></div>
+    <div class="field"><label>كود الغرفة</label><input id="roomInput" maxlength="6" placeholder="مثال: A7K2Q9" style="text-transform:uppercase"></div>
+  </div>
+  <div class="actions"><button class="btn primary" id="createBtn">إنشاء غرفة جديدة</button><button class="btn secondary" id="joinBtn">دخول الغرفة بالكود</button></div>
+  <div class="status" id="entryStatus">اكتب اسمك الأول، وبعدها أنشئ غرفة أو ادخل بكود.</div>
+</section>
+
+<section class="panel hidden" id="game">
+  <div class="roomhead"><div><div class="muted">كود الغرفة — ابعته لشريكك</div><div class="roomcode" id="roomCode">------</div></div><button class="btn secondary" id="copyBtn">نسخ الكود</button></div>
+  <div class="players">
+    <div class="player" id="hostPlayer">👤 <b id="hostName">اللاعب الأول</b><small id="hostState">في انتظار الدخول</small></div>
+    <div class="player" id="guestPlayer">💗 <b id="guestName">اللاعب الثاني</b><small id="guestState">في انتظار الدخول</small></div>
+  </div>
+  <div class="field"><label>اختاروا مستوى التحديات</label>
+    <div class="levels">
+      <button class="level selected" data-level="sweet"><strong>🌷 رومانسي</strong><span class="muted">لطيف وحنين</span></button>
+      <button class="level" data-level="bold"><strong>🔥 جريء</strong><span class="muted">جرأة ودلع</span></button>
+      <button class="level" data-level="warm"><strong>💋 سخن</strong><span class="muted">حميمي باحترام</span></button>
+    </div>
+  </div>
+  <div class="cardarea">
+    <div><div class="cardemoji" id="cardEmoji">🎴</div><div class="cardtype" id="cardType">مستنيين تبدأوا</div><div class="challenge" id="challenge">لما شريكك يدخل، اضغط «اسحب كارت» وابدأوا اللعب.</div><div class="cardnote" id="cardNote">أي لاعب يقدر يقول «دوس» أو يعدّي التحدي من غير ضغط.</div></div>
+  </div>
+  <div class="actions"><button class="btn pink" id="drawBtn" disabled>اسحب كارت 💋</button><button class="btn secondary" id="passBtn" disabled>دوس / تخطّي</button></div>
+  <div class="status" id="gameStatus">في انتظار انضمام اللاعب الثاني…</div>
+  <h3>💬 الشات بينكم</h3><div class="chat" id="chat"></div>
+  <div class="chatrow"><input id="chatInput" maxlength="300" placeholder="اكتب رسالة…"><button class="btn primary" id="sendBtn">إرسال</button></div>
+</section>
+<div class="footer">اللعبة خاصة بالغرفة والكود • العبوا بالتراضي والراحة المتبادلة</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getDatabase, ref, get, set, update, onValue, push, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAb17dsOsSDUAy0UFM76IabDgYZLjaf9PI",
+  authDomain: "bous-ou-dos.firebaseapp.com",
+  databaseURL: "https://bous-ou-dos-default-rtdb.firebaseio.com",
+  projectId: "bous-ou-dos",
+  storageBucket: "bous-ou-dos.firebasestorage.app",
+  messagingSenderId: "101233424482",
+  appId: "1:101233424482:web:bf5d28fecd68168568f93b",
+  measurementId: "G-W0C80JTLRB"
+};
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getDatabase(app);
+const $=id=>document.getElementById(id);
+let user=null, roomId=null, myRole=null, roomData=null, selectedLevel='sweet', unsub=[];
+const challenges={
+ sweet:[
+  ['💗','تحدي','قول للتاني 3 حاجات بتحبها فيه.'],['🌷','تحدي','ابعت رسالة صوتية فيها كلمة حلوة من قلبك.'],['😘','بوس','ابعت بوسة للكاميرا وخلي التاني يرد ببوسة.'],['✨','تحدي','احكوا عن أحلى ذكرى جمعتكم.'],['❤️','تحدي','اختاروا أغنية تفكركم ببعض واسمعوها سوا.'],['🥰','تحدي','قول للتاني لقب دلع جديد.']
+ ],
+ bold:[
+  ['🔥','تحدي','بص في عيون الكاميرا 10 ثواني من غير ما تضحك.'],['😉','تحدي','قول أكتر حاجة بتشدك في شخصية التاني.'],['💋','بوس','ابعت بوسة طويلة للكاميرا.'],['😏','تحدي','قول مجاملة جريئة لكن بذوق.'],['🎭','تحدي','قلّد أول مقابلة بينكم لمدة 20 ثانية.'],['❤️‍🔥','تحدي','اختاروا سؤال صريح تجاوبوا عليه بصراحة.']
+ ],
+ warm:[
+  ['🕯️','تحدي','اطفوا الإضاءة وخلي كل واحد يقول للتاني إيه أكتر حاجة بتخليه يحس بالقرب.'],['💞','تحدي','اوصف للتاني حضن نفسك تاخده منه لما تتقابلوا.'],['💋','بوس','بوسة للكاميرا، والتاني يختار تبقى على الخد ولا الجبهة.'],['🌙','تحدي','اتفقوا على لحظة رومانسية تعملوها أول ما تتقابلوا.'],['❤️‍🔥','تحدي','قول للتاني أمنية رومانسية نفسك تحققوها سوا.'],['🤍','تحدي','كل واحد يقول إيه اللي بيخليه مرتاح وآمن في القرب من التاني.']
+ ]
+};
+function status(msg){$('entryStatus').textContent=msg}
+function gameStatus(msg){$('gameStatus').textContent=msg}
+function cleanName(){return $('myName').value.trim().slice(0,18)||'لاعب'}
+function code(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function stopListeners(){unsub.forEach(f=>f());unsub=[]}
+function showGame(){ $('entry').classList.add('hidden');$('game').classList.remove('hidden'); }
+function listenRoom(){
+ stopListeners();
+ const base=`rooms/${roomId}`;
+ unsub.push(onValue(ref(db,`${base}/meta`),s=>{const m=s.val();if(!m){gameStatus('الغرفة غير موجودة أو تم حذفها.');return;}roomData={...(roomData||{}),meta:m};renderRoom();}));
+ unsub.push(onValue(ref(db,`${base}/state`),s=>{roomData={...(roomData||{}),state:s.val()||{}};renderRoom();}));
+ unsub.push(onValue(ref(db,`${base}/chat`),s=>{const msgs=s.val()||{};$('chat').innerHTML='';Object.entries(msgs).sort((a,b)=>(a[1].time||0)-(b[1].time||0)).slice(-60).forEach(([id,m])=>{const d=document.createElement('div');d.className='msg'+(m.uid===user.uid?' mine':'');const sm=document.createElement('small');sm.textContent=m.name||'لاعب';const tx=document.createElement('div');tx.textContent=m.text||'';d.append(sm,tx);$('chat').append(d);});$('chat').scrollTop=$('chat').scrollHeight;}));
+}
+function renderRoom(){
+ const m=roomData?.meta||{},s=roomData?.state||{};
+ $('roomCode').textContent=roomId||'------';$('hostName').textContent=m.hostName||'اللاعب الأول';$('guestName').textContent=m.guestName||'اللاعب الثاني';
+ $('hostState').textContent='متصل';$('guestState').textContent=m.guestUid?'متصل':'في انتظار الدخول';
+ $('hostPlayer').classList.toggle('active',s.turnUid===m.hostUid);$('guestPlayer').classList.toggle('active',!!m.guestUid&&s.turnUid===m.guestUid);
+ $('drawBtn').disabled=!m.guestUid||s.turnUid!==user.uid;$('passBtn').disabled=!m.guestUid||s.turnUid!==user.uid;
+ if(s.challenge){$('cardEmoji').textContent=s.challenge.emoji;$('cardType').textContent=s.challenge.type;$('challenge').textContent=s.challenge.text;$('cardNote').textContent=`الدور على: ${s.turnName||'اللاعب'}`;}else{$('cardEmoji').textContent='🎴';$('cardType').textContent='جاهزين؟';$('challenge').textContent='اسحبوا أول كارت وابدأوا اللعب.';}
+ if(!m.guestUid)gameStatus('ابعت كود الغرفة لشريكك. أول ما يدخل هتبدأوا.');
+ else gameStatus(s.turnUid===user.uid?'دورك! اسحب كارت أو دوس.':`مستنيين ${s.turnName||'شريكك'} يلعب…`);
+}
+async function createRoom(){
+ const name=cleanName(),id=code(); roomId=id;myRole='host';
+ await set(ref(db,`rooms/${id}/meta`),{hostUid:user.uid,hostName:name,guestUid:null,guestName:null,createdAt:Date.now()});
+ await set(ref(db,`rooms/${id}/state`),{turnUid:user.uid,turnName:name,level:selectedLevel,challenge:null,updatedAt:Date.now()});
+ showGame();listenRoom();
+}
+async function joinRoom(){
+ const id=$('roomInput').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(id)){status('اكتب كود الغرفة المكوّن من 6 حروف أو أرقام.');return;}
+ const snap=await get(ref(db,`rooms/${id}/meta`));if(!snap.exists()){status('الكود غير صحيح أو الغرفة مش موجودة.');return;}
+ const m=snap.val();if(m.hostUid===user.uid){status('أنت صاحب الغرفة بالفعل.');return;}if(m.guestUid&&m.guestUid!==user.uid){status('الغرفة مكتملة بالفعل.');return;}
+ if(!m.guestUid){const result=await runTransaction(ref(db,`rooms/${id}/meta`),cur=>{if(cur&&cur.guestUid==null){cur.guestUid=user.uid;cur.guestName=cleanName();return cur;}return;});if(!result.committed){status('حد دخل الغرفة قبلك؛ جرّب كود تاني.');return;}}
+ roomId=id;myRole='guest';showGame();listenRoom();
+}
+async function draw(){
+ const snap=await get(ref(db,`rooms/${roomId}/meta`)),m=snap.val();const stateSnap=await get(ref(db,`rooms/${roomId}/state`)),s=stateSnap.val()||{};
+ if(!m?.guestUid||s.turnUid!==user.uid)return;
+ const deck=challenges[selectedLevel],item=deck[Math.floor(Math.random()*deck.length)],nextUid=user.uid===m.hostUid?m.guestUid:m.hostUid,nextName=user.uid===m.hostUid?m.guestName:m.hostName;
+ await update(ref(db,`rooms/${roomId}/state`),{level:selectedLevel,challenge:{emoji:item[0],type:item[1],text:item[2]},turnUid:nextUid,turnName:nextName,updatedAt:Date.now()});
+}
+async function pass(){const snap=await get(ref(db,`rooms/${roomId}/meta`)),m=snap.val(),ss=await get(ref(db,`rooms/${roomId}/state`)),s=ss.val()||{};if(s.turnUid!==user.uid)return;const next=user.uid===m.hostUid?m.guestUid:m.hostUid;const name=user.uid===m.hostUid?m.guestName:m.hostName;await update(ref(db,`rooms/${roomId}/state`),{turnUid:next,turnName:name,challenge:{emoji:'⏭️',type:'تخطي',text:'تم تخطي الكارت. مفيش أي ضغط—نكمل براحتكم.'},updatedAt:Date.now()});}
+async function sendChat(){const text=$('chatInput').value.trim();if(!text||!roomId)return;const m=await get(ref(db,`rooms/${roomId}/meta`));const v=m.val();if(!v||![v.hostUid,v.guestUid].includes(user.uid))return;await push(ref(db,`rooms/${roomId}/chat`),{uid:user.uid,name:cleanName(),text,time:Date.now()});$('chatInput').value='';}
+$('createBtn').onclick=async()=>{try{if(!cleanName())return;status('بننشئ الغرفة…');await createRoom();}catch(e){status('حصل خطأ: '+e.message+' — راجع إعدادات Rules في Firebase.');}};
+$('joinBtn').onclick=async()=>{try{status('بندور على الغرفة…');await joinRoom();}catch(e){status('تعذر الدخول: '+e.message+' — راجع إعدادات Rules في Firebase.');}};
+$('drawBtn').onclick=()=>draw().catch(e=>gameStatus('تعذر سحب الكارت: '+e.message));
+$('passBtn').onclick=()=>pass().catch(e=>gameStatus('تعذر تخطي الدور: '+e.message));
+$('sendBtn').onclick=()=>sendChat().catch(e=>gameStatus('تعذر إرسال الرسالة: '+e.message));
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat().catch(()=>{});});
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(roomId);$('copyBtn').textContent='اتنسخ ✓';setTimeout(()=>$('copyBtn').textContent='نسخ الكود',1500);}catch{$('copyBtn').textContent='الكود: '+roomId;}};
+document.querySelectorAll('.level').forEach(b=>b.onclick=async()=>{selectedLevel=b.dataset.level;document.querySelectorAll('.level').forEach(x=>x.classList.toggle('selected',x===b));if(roomId&&myRole==='host')await update(ref(db,`rooms/${roomId}/state`),{level:selectedLevel});});
+$('myName').value=localStorage.getItem('boudos_name')||'';
+$('myName').addEventListener('change',()=>localStorage.setItem('boudos_name',cleanName()));
+onAuthStateChanged(auth,async u=>{if(u){user=u;status('جاهز! اكتب اسمك وأنشئ غرفة أو ادخل بكود.');}else{try{await signInAnonymously(auth);}catch(e){status('تعذر تسجيل الدخول المجهول: '+e.message);}}});
+</script>
+</body>
+</html>
