@@ -218,8 +218,7 @@ import {
  set,
  update,
  onValue,
- push,
- runTransaction
+ push
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
 
@@ -318,17 +317,23 @@ function listenRoom(){
   const meta = snapshot.val();
 
   if(!meta){
-   gameStatus('الغرفة غير موجودة أو تم حذفها.');
+   gameStatus('بيانات الغرفة غير متاحة حاليًا.');
    return;
   }
 
   roomData = {...(roomData||{}),meta};
   renderRoom();
+ },error=>{
+  console.error('META LISTENER ERROR:',error);
+  gameStatus('تعذر متابعة بيانات الغرفة: '+(error.code || error.message));
  }));
 
  unsub.push(onValue(ref(db,`${base}/state`),snapshot=>{
   roomData = {...(roomData||{}),state:snapshot.val()||{}};
   renderRoom();
+ },error=>{
+  console.error('STATE LISTENER ERROR:',error);
+  gameStatus('تعذر قراءة حالة اللعبة: '+(error.code || error.message));
  }));
 
  unsub.push(onValue(ref(db,`${base}/chat`),snapshot=>{
@@ -353,6 +358,9 @@ function listenRoom(){
    });
 
   $('chat').scrollTop = $('chat').scrollHeight;
+ },error=>{
+  console.error('CHAT LISTENER ERROR:',error);
+  gameStatus('تعذر تحميل الشات: '+(error.code || error.message));
  }));
 }
 
@@ -442,7 +450,7 @@ async function createRoom(){
 }
 
 
-// الانضمام للغرفة - نسخة تشخيصية محسّنة
+// الانضمام للغرفة - تحديث مباشر مع تشخيص الأخطاء
 async function joinRoom(){
 
  const id = $('roomInput').value.trim().toUpperCase();
@@ -464,15 +472,23 @@ async function joinRoom(){
   const metaRef = ref(db,`rooms/${id}/meta`);
   const snapshot = await get(metaRef);
 
+  console.log('JOIN ROOM ID:',id);
+  console.log('JOIN ROOM PATH:',`rooms/${id}/meta`);
+  console.log('CURRENT UID:',user.uid);
+  console.log('SNAPSHOT EXISTS:',snapshot.exists());
+  console.log('SNAPSHOT DATA:',snapshot.val());
+
   if(!snapshot.exists()){
-   status('الكود غير صحيح أو الغرفة مش موجودة.');
+   status('Firebase لم يجد الغرفة في المسار rooms/' + id + '/meta. تأكد من الكود وقاعدة البيانات.');
    return;
   }
 
   const meta = snapshot.val();
 
-  console.log('Room before joining:',meta);
-  console.log('Current user UID:',user.uid);
+  if(!meta || !meta.hostUid){
+   status('بيانات الغرفة ناقصة أو غير مكتملة.');
+   return;
+  }
 
   if(meta.hostUid === user.uid){
    status('أنت صاحب الغرفة بالفعل.');
@@ -495,60 +511,20 @@ async function joinRoom(){
 
   status('بنسجّل انضمامك للغرفة…');
 
-  let abortReason = '';
+  // تحديث بيانات الضيف مباشرة بدل transaction
+  await update(metaRef,{
+   guestUid:user.uid,
+   guestName:cleanName()
+  });
 
-  const result = await runTransaction(
-   metaRef,
-   current => {
+  // التأكد من أن Firebase حفظ بيانات الضيف
+  const confirmSnapshot = await get(metaRef);
+  const confirmed = confirmSnapshot.val();
 
-    if(!current){
-     abortReason = 'الغرفة غير موجودة.';
-     return;
-    }
-
-    if(current.hostUid === user.uid){
-     abortReason = 'أنت صاحب الغرفة بالفعل.';
-     return;
-    }
-
-    if(current.guestUid && current.guestUid !== user.uid){
-     abortReason = 'الغرفة مكتملة بالفعل.';
-     return;
-    }
-
-    return {
-     ...current,
-     guestUid:user.uid,
-     guestName:cleanName()
-    };
-   },
-   {applyLocally:false}
-  );
-
-  console.log('Transaction committed:',result.committed);
-  console.log('Transaction result:',result.snapshot.val());
-  console.log('Transaction abort reason:',abortReason);
-
-  if(!result.committed){
-
-   const latestSnapshot = await get(metaRef);
-   const latestMeta = latestSnapshot.val();
-
-   if(latestMeta?.guestUid && latestMeta.guestUid !== user.uid){
-    status('الغرفة مكتملة بالفعل. اطلب إنشاء غرفة جديدة.');
-   }else if(abortReason){
-    status(abortReason);
-   }else{
-    status('Firebase لم يعتمد عملية الانضمام. لم يتم تسجيل اللاعب الثاني. حاول إنشاء غرفة جديدة.');
-   }
-
-   return;
-  }
-
-  const confirmed = result.snapshot.val();
+  console.log('JOIN CONFIRM DATA:',confirmed);
 
   if(!confirmed || confirmed.guestUid !== user.uid){
-   status('لم يؤكد Firebase تسجيل انضمامك. حاول مرة أخرى.');
+   status('لم يتم تأكيد انضمامك. بيانات الضيف لم تُحفظ في Firebase.');
    return;
   }
 
@@ -563,16 +539,16 @@ async function joinRoom(){
  }catch(error){
 
   console.error('JOIN ROOM ERROR:',error);
-  console.error('Firebase error code:',error.code);
-  console.error('Firebase error message:',error.message);
+  console.error('FIREBASE ERROR CODE:',error.code);
+  console.error('FIREBASE ERROR MESSAGE:',error.message);
 
-  status(
-   'خطأ أثناء الانضمام: '+
-   (error.code || 'UNKNOWN')+
-   ' — '+
-   (error.message || 'خطأ غير معروف')
-  );
+  let message = error.code || error.message || 'خطأ غير معروف';
 
+  if(error.code === 'PERMISSION_DENIED' || error.code === 'database/permission-denied'){
+   message = 'Firebase رفض الكتابة بسبب صلاحيات قاعدة البيانات (PERMISSION_DENIED).';
+  }
+
+  status('خطأ أثناء الانضمام: ' + message);
  }
 }
 
