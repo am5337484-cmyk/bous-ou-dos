@@ -413,7 +413,6 @@ async function createRoom(){
  const name = cleanName();
  let id = code();
 
- // نتأكد إن الكود مش مستخدم بالفعل
  let exists = await get(ref(db,`rooms/${id}/meta`));
 
  while(exists.exists()){
@@ -443,6 +442,7 @@ async function createRoom(){
 }
 
 
+// الانضمام للغرفة - النسخة المعدلة
 async function joinRoom(){
  const id = $('roomInput').value.trim().toUpperCase();
 
@@ -451,10 +451,18 @@ async function joinRoom(){
   return;
  }
 
- status('بنتأكد من الغرفة…');
+ status('بنتأكد من بيانات الغرفة…');
 
- const metaRef = ref(db,`rooms/${id}/meta`);
- const snapshot = await get(metaRef);
+ const metaRef = ref(db, `rooms/${id}/meta`);
+
+ // تحميل بيانات الغرفة أولاً
+ const snapshot = await new Promise((resolve, reject)=>{
+  onValue(
+   metaRef,
+   snap => resolve(snap),
+   { onlyOnce: true }
+  );
+ });
 
  if(!snapshot.exists()){
   status('الكود غير صحيح أو الغرفة مش موجودة.');
@@ -463,60 +471,58 @@ async function joinRoom(){
 
  const meta = snapshot.val();
 
- if(meta.hostUid===user.uid){
+ if(meta.hostUid === user.uid){
   status('أنت صاحب الغرفة بالفعل.');
   return;
  }
 
- if(meta.guestUid && meta.guestUid!==user.uid){
+ if(meta.guestUid && meta.guestUid !== user.uid){
   status('الغرفة مكتملة بالفعل. اطلب من شريكك إنشاء غرفة جديدة.');
   return;
  }
 
- if(!meta.guestUid){
-  status('بنسجّل دخولك في الغرفة…');
+ status('بنسجّل انضمامك للغرفة…');
 
-  const result = await runTransaction(
-   metaRef,
-   current=>{
-    if(!current) return;
+ const result = await runTransaction(
+  metaRef,
+  current => {
+   if(!current) return;
 
-    if(current.hostUid===user.uid) return;
+   if(current.hostUid === user.uid) return;
 
-    // لو لاعب آخر دخل بالفعل، نوقف العملية
-    if(current.guestUid && current.guestUid!==user.uid){
-     return;
-    }
-
-    // تسجيل اللاعب الثاني
-    return {
-     ...current,
-     guestUid:user.uid,
-     guestName:cleanName()
-    };
-   },
-   {applyLocally:false}
-  );
-
-  if(!result.committed){
-   const latestSnapshot = await get(metaRef);
-   const latestMeta = latestSnapshot.val();
-
-   if(latestMeta?.guestUid && latestMeta.guestUid!==user.uid){
-    status('الغرفة دخلها لاعب آخر بالفعل. اطلب إنشاء غرفة جديدة.');
-   }else{
-    status('Firebase لم يسمح بتسجيل دخولك. جرّب مرة أخرى، ولو تكررت المشكلة ابعتلي رسالة الخطأ من Console.');
+   if(current.guestUid && current.guestUid !== user.uid){
+    return;
    }
 
-   return;
-  }
+   return {
+    ...current,
+    guestUid: user.uid,
+    guestName: cleanName()
+   };
+  },
+  { applyLocally: false }
+ );
 
-  const confirmedMeta = result.snapshot.val();
+ console.log('Join transaction:', result.committed);
+ console.log('Join result:', result.snapshot.val());
 
-  if(!confirmedMeta || confirmedMeta.guestUid!==user.uid){
-   status('لم يتم تأكيد انضمامك للغرفة. جرّب مرة أخرى.');
-   return;
+ if(!result.committed){
+  const latest = await get(metaRef);
+  const latestMeta = latest.val();
+
+  if(latestMeta?.guestUid && latestMeta.guestUid !== user.uid){
+   status('الغرفة مكتملة بالفعل. اطلب إنشاء غرفة جديدة.');
+  }else{
+   status('لم تكتمل عملية الانضمام. افتح Console وأرسل لي رسالة الخطأ.');
   }
+  return;
+ }
+
+ const confirmed = result.snapshot.val();
+
+ if(!confirmed || confirmed.guestUid !== user.uid){
+  status('لم يتم تأكيد انضمامك. حاول مرة أخرى.');
+  return;
  }
 
  roomId = id;
@@ -524,6 +530,8 @@ async function joinRoom(){
 
  showGame();
  listenRoom();
+
+ gameStatus('تم الانضمام للغرفة بنجاح ❤️');
 }
 
 
@@ -766,7 +774,7 @@ onAuthStateChanged(auth,async currentUser=>{
   try{
    await signInAnonymously(auth);
   }catch(error){
-   console.error(error);
+   console.error('Anonymous authentication error:',error);
    status('تعذر تسجيل الدخول المجهول: '+(error.code || error.message));
   }
  }
